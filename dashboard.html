@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Utama</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b1424;color:#eef;font:15px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 14px}
+.app+form{margin-bottom:14px}
+.app+form button{width:100%}
+.app{display:flex;gap:8px;margin-bottom:10px}
+a,button,input{font:inherit;color:inherit;border:1px solid #ffffff33;border-radius:10px;padding:12px;background:#ffffff14;box-sizing:border-box}
+.app a{flex:1;text-decoration:none;font-weight:800;border-left:4px solid #ffd21f}
+.app a:not([href]){opacity:.55}
+input{width:100%;margin-bottom:8px}
+#tambah{width:100%;background:#ffd21f;color:#08163a;font-weight:800}
+</style></head><body><main>
+<h1>Dashboard Utama</h1>
+<p id="info" style="color:#ffd21f"></p>
+<div id="daftar"></div>
+<form id="baru">
+<input id="nama" placeholder="Nama aplikasi baru" maxlength="30">
+<button id="tambah">+ Tambah aplikasi</button>
+</form>
+</main><script>
+const KEY='dashboardUtama',$=s=>document.querySelector(s);
+let apps=['MF Studio Code','Battery Full Charger','Pulau Burung','Game Kampung'].map(nama=>({nama,link:''}));
+try{apps=JSON.parse(localStorage.getItem(KEY))||apps}catch(e){}
+const info=t=>$('#info').textContent=t;
+const simpan=()=>{try{localStorage.setItem(KEY,JSON.stringify(apps))}catch(e){info('Link tidak bisa disimpan di sini. Buka halaman ini di Chrome.')}};
+function gambar(){
+  $('#daftar').textContent='';
+  apps.forEach(app=>{
+    const baris=document.createElement('div'),a=document.createElement('a'),ubah=document.createElement('button');
+    baris.className='app';
+    a.textContent=app.nama+(app.link?' ›':' (belum ada link)');
+    if(app.link){a.href=app.link;a.target='_blank';a.rel='noopener'}
+    ubah.textContent='✎';ubah.setAttribute('aria-label','Ubah link '+app.nama);
+    const isi=document.createElement('form'),kotak=document.createElement('input'),ok=document.createElement('button');
+    isi.hidden=true;kotak.type='url';kotak.placeholder='Tempel link https://';kotak.value=app.link;ok.textContent='Simpan link';
+    isi.append(kotak,ok);
+    ubah.onclick=()=>{isi.hidden=!isi.hidden;if(!isi.hidden)kotak.focus()};
+    isi.onsubmit=e=>{
+      e.preventDefault();
+      const link=kotak.value.trim();
+      if(link&&!/^https:\/\//i.test(link))return info('Link harus diawali https://');
+      app.link=link;info('');simpan();gambar();
+    };
+    baris.append(a,ubah);$('#daftar').append(baris,isi);
+  });
+}
+$('#baru').onsubmit=e=>{
+  e.preventDefault();
+  const nama=$('#nama').value.trim();
+  if(!nama)return;
+  apps.push({nama,link:''});$('#nama').value='';simpan();gambar();
+};
+gambar();
+</script></body></html>
